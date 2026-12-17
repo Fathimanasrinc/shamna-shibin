@@ -1,7 +1,7 @@
 /* ==========================================================================
    SHAMNA & SHIBIN — WEDDING INVITATION INTERACTIVE SCRIPT
    Includes:
-   - Split Gate Opening & Web Audio Ambient Wedding Music
+   - Split Gate Opening & Background Wedding Music
    - 60fps Scroll-Scrubbed Background Video Canvas Engine (+ optional MP4 scrub)
    - Scroll Reveals, Letter-by-Letter Names & Typewriter Text
    - Live Countdown to 4 January 2027 + Confetti
@@ -26,103 +26,47 @@
   const gateCenterContent = document.getElementById('gateCenterContent');
   const openBtn = document.getElementById('openBtn');
   const mainContent = document.getElementById('mainContent');
+  const bgMusic = document.getElementById('bgMusic');
   const audioToggle = document.getElementById('audioToggle');
   const scrollProgressBar = document.getElementById('scrollProgressBar');
 
   let gateOpened = false;
 
   /* ------------------------------------------------------------------------
-     1. AMBIENT WEDDING AUDIO ENGINE (Web Audio API gentle harp/pad chords)
+     1. BACKGROUND MUSIC PLAYER (uses assets/bg-music.mp4 & assets/music.mp3)
      ------------------------------------------------------------------------ */
   const AmbientMusic = (function () {
-    let ctx = null;
     let isPlaying = false;
-    let timer = null;
-    let masterGain = null;
-
-    // Warm D-major9 / G-major7 peaceful progression frequencies (Hz)
-    const chords = [
-      [293.66, 369.99, 440.0, 554.37, 659.25], // Dmaj9
-      [246.94, 369.99, 440.0, 587.33],         // Bm7
-      [196.0, 293.66, 369.99, 493.88],         // Gmaj7
-      [220.0, 329.63, 440.0, 554.37]           // Asus4/A
-    ];
-    let chordIdx = 0;
-
-    function playNote(freq, startTime, duration, volume) {
-      if (!ctx || !masterGain) return;
-      const osc = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const noteGain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, startTime);
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(freq * 2, startTime);
-
-      noteGain.gain.setValueAtTime(0.0001, startTime);
-      noteGain.gain.exponentialRampToValueAtTime(volume, startTime + 0.12);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-      const harmonicGain = ctx.createGain();
-      harmonicGain.gain.value = 0.12;
-
-      osc.connect(noteGain);
-      osc2.connect(harmonicGain);
-      harmonicGain.connect(noteGain);
-      noteGain.connect(masterGain);
-
-      osc.start(startTime);
-      osc2.start(startTime);
-      osc.stop(startTime + duration + 0.05);
-      osc2.stop(startTime + duration + 0.05);
-    }
-
-    function scheduleChord() {
-      if (!isPlaying || !ctx) return;
-      const chord = chords[chordIdx % chords.length];
-      chordIdx++;
-      const now = ctx.currentTime;
-      chord.forEach((freq, idx) => {
-        playNote(freq, now + idx * 0.22, 3.6, 0.045);
-      });
-    }
 
     function start() {
-      try {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return false;
-          ctx = new AudioCtx();
-          masterGain = ctx.createGain();
-          masterGain.gain.value = 0.65;
-          masterGain.connect(ctx.destination);
-        }
-        if (ctx.state === 'suspended') {
-          ctx.resume();
-        }
-        if (isPlaying) return true;
-        isPlaying = true;
-        scheduleChord();
-        timer = setInterval(scheduleChord, 3400);
-        audioToggle.classList.add('playing');
-        return true;
-      } catch (err) {
-        return false;
+      if (!bgMusic) return false;
+      bgMusic.volume = 0.7;
+      const playPromise = bgMusic.play();
+      if (playPromise && playPromise.then) {
+        playPromise
+          .then(() => {
+            isPlaying = true;
+            audioToggle.classList.add('playing');
+          })
+          .catch(() => {
+            isPlaying = false;
+            audioToggle.classList.remove('playing');
+          });
+      } else {
+        isPlaying = !bgMusic.paused;
+        audioToggle.classList.toggle('playing', isPlaying);
       }
+      return true;
     }
 
     function stop() {
+      if (bgMusic) bgMusic.pause();
       isPlaying = false;
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
       audioToggle.classList.remove('playing');
     }
 
     function toggle() {
-      if (isPlaying) {
+      if (bgMusic && !bgMusic.paused) {
         stop();
       } else {
         start();
@@ -561,6 +505,12 @@
     mainContent.classList.remove('hidden-scroll');
     body.classList.remove('locked');
     audioToggle.classList.remove('hidden');
+    AmbientMusic.start();
+    const resumeOnGesture = () => {
+      if (bgMusic && bgMusic.paused) AmbientMusic.start();
+    };
+    document.addEventListener('pointerdown', resumeOnGesture, { once: true });
+    document.addEventListener('touchstart', resumeOnGesture, { once: true, passive: true });
     initScrollAnimations();
     initLetterReveals();
     initTypewriters();
@@ -577,6 +527,8 @@
       // Ignore if sessionStorage is restricted
     }
 
+    // Start music synchronously within tap gesture for mobile autoplay compatibility
+    AmbientMusic.start();
     unlockVideoForScrub();
     gateCenterContent.classList.add('fade-out');
     gateLeft.classList.add('open');
@@ -586,7 +538,6 @@
       mainContent.classList.remove('hidden-scroll');
       body.classList.remove('locked');
       audioToggle.classList.remove('hidden');
-      AmbientMusic.start();
       initScrollAnimations();
       initLetterReveals();
       initTypewriters();
