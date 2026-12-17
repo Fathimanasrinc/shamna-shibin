@@ -20,12 +20,12 @@
   const SESSION_GATE_KEY = 'shamna_shibin_gate_opened_v1';
 
   const body = document.body;
-  const welcomeGate = document.getElementById('welcomeGate');
+  const welcomeGate = document.getElementById('opening');
   const gateLeft = document.getElementById('gateLeft');
   const gateRight = document.getElementById('gateRight');
   const gateCenterContent = document.getElementById('gateCenterContent');
   const openBtn = document.getElementById('openBtn');
-  const mainContent = document.getElementById('mainContent');
+  const mainContent = document.getElementById('story');
   const bgMusic = document.getElementById('bgMusic');
   const audioToggle = document.getElementById('audioToggle');
   const scrollProgressBar = document.getElementById('scrollProgressBar');
@@ -133,8 +133,9 @@
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const container = canvas.parentElement;
+      width = (container && container.clientWidth) || Math.min(480, window.innerWidth);
+      height = (container && container.clientHeight) || window.innerHeight;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -280,7 +281,7 @@
       ctx.translate(cx, cy);
       ctx.rotate(angle);
       ctx.globalAlpha = alpha;
-      ctx.strokeStyle = '#E5C497';
+      ctx.strokeStyle = '#e6cd8f';
 
       // Outer concentric rings
       ctx.lineWidth = 1;
@@ -362,7 +363,7 @@
         const breathZoom = 1.015 + 0.015 * Math.sin(ambientTime * 0.45);
 
         ctx.globalAlpha = 1;
-        ctx.fillStyle = '#1A0D08';
+        ctx.fillStyle = '#241209';
         ctx.fillRect(0, 0, width, height);
 
         if (nearestA !== -1) {
@@ -397,12 +398,12 @@
           Math.max(width, height) * 0.9
         );
 
-        const rTop = Math.round(88 - p * 30);
-        const gTop = Math.round(17 + Math.sin(p * Math.PI) * 10);
-        const bTop = Math.round(26 - p * 10);
+        const rTop = Math.round(92 - p * 31);
+        const gTop = Math.round(18 - p * 6);
+        const bTop = Math.round(32 - p * 11);
         bgGrad.addColorStop(0, `rgb(${rTop}, ${gTop}, ${bTop})`);
-        bgGrad.addColorStop(0.55, '#2D1910');
-        bgGrad.addColorStop(1, '#1A0D08');
+        bgGrad.addColorStop(0.55, '#3d0c15');
+        bgGrad.addColorStop(1, '#241209');
 
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
@@ -502,7 +503,7 @@
   function revealMainImmediately() {
     gateOpened = true;
     welcomeGate.style.display = 'none';
-    mainContent.classList.remove('hidden-scroll');
+    mainContent.hidden = false;
     body.classList.remove('locked');
     audioToggle.classList.remove('hidden');
     AmbientMusic.start();
@@ -514,7 +515,7 @@
     initScrollAnimations();
     initLetterReveals();
     initTypewriters();
-    sizeScratchCanvas();
+    requestAnimationFrame(() => requestAnimationFrame(sizeScratchCanvas));
   }
 
   function openInvitationGate() {
@@ -535,13 +536,14 @@
     gateRight.classList.add('open');
 
     setTimeout(() => {
-      mainContent.classList.remove('hidden-scroll');
+      mainContent.hidden = false;
       body.classList.remove('locked');
+      window.scrollTo(0, 0);
       audioToggle.classList.remove('hidden');
       initScrollAnimations();
       initLetterReveals();
       initTypewriters();
-      sizeScratchCanvas();
+      requestAnimationFrame(() => requestAnimationFrame(sizeScratchCanvas));
     }, 420);
 
     setTimeout(() => {
@@ -568,15 +570,15 @@
      4. SCROLL REVEALS, LETTERS & TYPEWRITER
      ------------------------------------------------------------------------ */
   function initScrollAnimations() {
-    const items = document.querySelectorAll('.scroll-reveal, .slide-from-left, .slide-from-right');
+    const items = document.querySelectorAll('.reveal');
     const io = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('active');
+          entry.target.classList.add('in');
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.16, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.25 });
 
     items.forEach((el) => io.observe(el));
   }
@@ -652,7 +654,7 @@
     const field = document.getElementById('confettiField');
     if (!field || confettiFired) return;
     confettiFired = true;
-    const colors = ['#F7F2EA', '#E5C497', '#D4B895', '#9E2A2B'];
+    const colors = ['#e6cd8f', '#c6a15b', '#efe4cc', '#ffffff'];
     for (let i = 0; i < 45; i++) {
       const piece = document.createElement('div');
       piece.className = 'confetti-piece';
@@ -716,34 +718,27 @@
     const h = scratchCanvas.height;
 
     const grad = scratchCtx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#8E6E43');
-    grad.addColorStop(0.5, '#D8C3A5');
-    grad.addColorStop(1, '#8E6E43');
+    grad.addColorStop(0, '#e6cd8f');
+    grad.addColorStop(0.5, '#c6a15b');
+    grad.addColorStop(1, '#9c7e42');
 
     scratchCtx.globalCompositeOperation = 'source-over';
     scratchCtx.fillStyle = grad;
     scratchCtx.fillRect(0, 0, w, h);
 
     // Subtle metallic shimmer speckles
-    scratchCtx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-    for (let i = 0; i < 48; i++) {
+    scratchCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    for (let i = 0; i < 40; i++) {
       scratchCtx.beginPath();
-      scratchCtx.arc(Math.random() * w, Math.random() * h, 0.5 + Math.random() * 1.4, 0, Math.PI * 2);
+      scratchCtx.arc(Math.random() * w, Math.random() * h, 0.3 + Math.random() * 1.6, 0, Math.PI * 2);
       scratchCtx.fill();
     }
 
-    // Inner dashed ivory border
-    scratchCtx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-    scratchCtx.lineWidth = 1.2;
-    scratchCtx.setLineDash([5, 3]);
-    scratchCtx.strokeRect(8, 8, w - 16, h - 16);
-    scratchCtx.setLineDash([]);
-
-    scratchCtx.fillStyle = '#1A0D08';
-    scratchCtx.font = '600 13px Montserrat, sans-serif';
     scratchCtx.textAlign = 'center';
     scratchCtx.textBaseline = 'middle';
-    scratchCtx.fillText('SCRATCH TO REVEAL', w / 2, h / 2);
+    scratchCtx.fillStyle = 'rgba(58, 36, 22, 0.65)';
+    scratchCtx.font = '600 13px "EB Garamond", serif';
+    scratchCtx.fillText('S C R A T C H', w / 2, h / 2);
   }
 
   function sizeScratchCanvas() {
