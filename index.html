@@ -7,260 +7,285 @@
 
   <meta name="description" content="You are invited to celebrate the wedding of Shamna &amp; Shibin · 4 January 2027 · 11:00 AM – 3:00 PM · Thalappara Shadi Auditorium">
   <meta property="og:title" content="Shamna &amp; Shibin">
-  <meta property="og:description" content="Wedding invitation of Shamna &amp; Shibin · 4 January 2027 · Thalappara Shadi Auditorium">
+  <meta property="og:description" content="You are invited to celebrate the wedding of Shamna &amp; Shibin · 4 January 2027 · 11:00 AM – 3:00 PM">
+  <meta property="og:image" content="assets/poster.jpg">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shamna &amp; Shibin">
+  <meta name="twitter:description" content="You are invited to celebrate the wedding of Shamna &amp; Shibin · 4 January 2027 · 11:00 AM – 3:00 PM">
   <meta name="theme-color" content="#3d0c15">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
 
+  <link rel="preload" as="image" href="assets/poster.jpg">
+  <link rel="preload" as="image" href="assets/background.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="locked">
 
-  <!-- Top Scroll Progress Line -->
-  <div class="scroll-progress-track" aria-hidden="true">
-    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
-  </div>
+<div class="stage">
 
   <!-- Background Music (from nidhajabbar reference) -->
-  <audio id="bgMusic" loop preload="auto">
+  <audio id="bgSong" loop preload="auto">
     <source src="assets/bg-music.mp4" type="audio/mp4">
     <source src="assets/music.mp3" type="audio/mpeg">
   </audio>
+  <button class="mute-btn" id="muteBtn" type="button" aria-label="Mute music">&#9835;</button>
 
-  <div class="stage">
+  <!-- OPENING (Upgraded Carved Parting Doors with Golden Glow) -->
+  <section id="opening" aria-label="Opening">
+    <div class="opening-glow" aria-hidden="true"></div>
+    <div class="opening-door opening-door-left" id="doorLeft" aria-hidden="true"></div>
+    <div class="opening-door opening-door-right" id="doorRight" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
 
-    <!-- Scroll-Scrubbed Background Video Layer inside Stage -->
-    <div class="bg-video-container" aria-hidden="true">
-      <canvas id="bgScrollVideoCanvas" class="bg-scroll-canvas"></canvas>
-      <video id="bgScrollVideoEl" class="bg-video-el" muted playsinline preload="auto"></video>
+    <!-- Subtle Ambient Lantern Shimmer Motes -->
+    <div class="opening-motes" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <!-- Floating Music Toggle -->
-    <button class="mute-btn hidden" id="audioToggle" type="button" aria-label="Toggle Music">&#9835;</button>
+    <div class="opening-layout" id="openingContent">
+      <div class="ar-welcome">السلام عليكم ورحمة الله وبركاته</div>
 
-    <!-- =========================================================
-         OPENING COVER (Unais-Abra Carved Door & Gold CTA Style)
-         Arabic couple names + Tap to Open
-         ========================================================= -->
-    <section id="opening" aria-label="Opening">
-      <div class="door-panel door-left" id="gateLeft">
-        <div class="door-carving"></div>
-        <div class="door-ring door-ring-left"></div>
-      </div>
-      <div class="door-panel door-right" id="gateRight">
-        <div class="door-carving"></div>
-        <div class="door-ring door-ring-right"></div>
-      </div>
-      <div class="veil"></div>
-
-      <div class="opening-center" id="gateCenterContent">
+      <div class="ar-names-card">
         <div class="ar-names">
           <p class="ar-name">شَمْنَا</p>
           <div class="ar-divider"><i></i></div>
           <p class="ar-name">شِبِينْ</p>
         </div>
-        <button class="open-cta" id="openBtn" type="button">Tap to Open</button>
+        <p class="opening-latin">Shamna &amp; Shibin</p>
+        <p class="opening-date">4 January 2027</p>
+      </div>
+
+      <div class="open-cta-wrap">
+        <button class="open-cta" id="openBtn" type="button">Open Invitation</button>
+        <p class="open-hint">Tap to enter the celebration</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN STORY -->
+  <main id="story" hidden>
+
+    <!-- HERO -->
+    <section id="hero" class="page">
+      <img class="hero-img" src="assets/background.png" alt="Wedding invitation of Shamna and Shibin, 4 January 2027">
+      <div class="hero-overlay">
+        <p class="hero-ar-top">أَهْلاً وَسَهْلاً</p>
+        <p class="hero-sub">To the Wedding of</p>
+        <h1 class="hero-name">Shamna</h1>
+        <p class="hero-amp">&amp;</p>
+        <h1 class="hero-name">Shibin</h1>
+        <div class="hero-divider"><span></span><i></i><span></span></div>
+        <p class="hero-date-num">4</p>
+        <p class="hero-date-month">January 2027</p>
+        <p class="hero-date-time">11:00 AM – 3:00 PM</p>
+        <div class="hero-divider"><span></span><i></i><span></span></div>
+        <p class="hero-venue">Thalappara Shadi<br>Auditorium</p>
+      </div>
+      <div class="hero-butterfly hero-butterfly-1"><img src="assets/butterfly.png" alt=""></div>
+      <div class="hero-butterfly hero-butterfly-2"><img src="assets/butterfly.png" alt=""></div>
+      <a href="#pageInvitation" class="scroll-cue">
+        <span>SCROLL</span>
+        <span class="arrow-icon">&#8595;</span>
+      </a>
+    </section>
+
+    <!-- PAGE 01 — INVITATION -->
+    <section id="pageInvitation" class="page" style="background:linear-gradient(180deg, var(--cream), var(--cream-dim));">
+      <svg class="floral left" style="top:18px;" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
+        <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".28"/>
+        <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".24"/>
+        <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".24"/>
+        <g transform="translate(15,20)">
+          <circle r="5" fill="currentColor" opacity=".55"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".4"/>
+          <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".4"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".4"/>
+          <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".4"/>
+        </g>
+      </svg>
+      <svg class="floral right" style="bottom:18px;" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
+        <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".28"/>
+        <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".24"/>
+        <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".24"/>
+        <g transform="translate(15,20)">
+          <circle r="5" fill="currentColor" opacity=".55"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".4"/>
+          <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".4"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".4"/>
+          <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".4"/>
+        </g>
+      </svg>
+      <div class="reveal">
+        <p class="eyebrow-ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <div class="divider"><i></i></div>
+        <h2 class="name" style="font-size:38px;">Together With Their Families</h2>
+        <p class="body-copy type-text">With the blessings of Allah and their families, Shamna &amp; Shibin joyfully invite you to celebrate the beginning of their new journey together.</p>
+        <div class="divider"><i></i></div>
+        <p class="verse">&ldquo;And among His signs is that He created for you spouses from among yourselves so that you may find tranquility in them, and He placed between you affection and mercy.&rdquo;</p>
+        <p class="verse-ref">Quran 30:21</p>
       </div>
     </section>
 
-    <!-- =========================================================
-         MAIN STORY
-         ========================================================= -->
-    <main id="story" hidden>
+    <!-- PAGE 02 — BRIDE -->
+    <section class="page">
+      <div class="page-bg" style="background-image:url('assets/background.png'); filter:saturate(1) brightness(1.02);"></div>
+      <svg class="floral right" style="top:30%;" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+        <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".32"/>
+        <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".28"/>
+        <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".28"/>
+        <g transform="translate(15,20)">
+          <circle r="5" fill="currentColor" opacity=".6"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".45"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+        </g>
+      </svg>
+      <svg class="floral left" style="bottom:26%;" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+        <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".32"/>
+        <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".28"/>
+        <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".28"/>
+        <g transform="translate(15,20)">
+          <circle r="5" fill="currentColor" opacity=".6"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".45"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+        </g>
+      </svg>
+      <div class="text-veil reveal">
+        <p class="label">The Bride</p>
+        <h2 class="name letters">Shamna</h2>
+        <div class="divider"><i></i></div>
+        <p class="sub" style="margin-bottom:4px;">Daughter of</p>
+        <p class="fam-parents" style="margin:0;">Shahul Hameed &amp; Saleena</p>
+      </div>
+    </section>
 
-      <!-- HERO ARCH -->
-      <section id="hero" class="page">
-        <div class="hero-arch-frame">
-          <!-- Hanging Moroccan Lanterns & Arch Crest -->
-          <svg class="hero-ornament" viewBox="0 0 360 120" fill="none" aria-hidden="true">
-            <path d="M180 8 L180 28" stroke="#c6a15b" stroke-width="1" opacity="0.7"/>
-            <path d="M90 0 L90 42" stroke="#c6a15b" stroke-width="1" opacity="0.65"/>
-            <rect x="82" y="42" width="16" height="24" rx="5" stroke="#c6a15b" stroke-width="1.2" fill="rgba(230,205,143,0.18)"/>
-            <circle cx="90" cy="54" r="3" fill="#e6cd8f"/>
-            <path d="M270 0 L270 42" stroke="#c6a15b" stroke-width="1" opacity="0.65"/>
-            <rect x="262" y="42" width="16" height="24" rx="5" stroke="#c6a15b" stroke-width="1.2" fill="rgba(230,205,143,0.18)"/>
-            <circle cx="270" cy="54" r="3" fill="#e6cd8f"/>
-            <path d="M120 26 Q180 4 240 26" stroke="#c6a15b" stroke-width="1" opacity="0.5"/>
-          </svg>
+    <!-- PAGE 03 — GROOM -->
+    <section class="page">
+      <div class="page-bg" style="background-image:url('assets/background.png'); filter:saturate(1) brightness(1.02) hue-rotate(-6deg); transform:scaleX(-1);"></div>
+      <svg class="floral left" style="top:30%;" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+        <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".32"/>
+        <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".28"/>
+        <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".28"/>
+        <g transform="translate(15,20)">
+          <circle r="5" fill="currentColor" opacity=".6"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".45"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+        </g>
+      </svg>
+      <svg class="floral right" style="bottom:26%;" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+        <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".32"/>
+        <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".28"/>
+        <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".28"/>
+        <g transform="translate(15,20)">
+          <circle r="5" fill="currentColor" opacity=".6"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".45"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+          <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".45"/>
+        </g>
+      </svg>
+      <div class="text-veil reveal">
+        <p class="label">The Groom</p>
+        <h2 class="name letters">Shibin</h2>
+        <div class="divider"><i></i></div>
+        <p class="sub" style="margin-bottom:4px;">Son of</p>
+        <p class="fam-parents" style="margin:0;">Sulaiman &amp; Sajidha</p>
+      </div>
+    </section>
 
-          <div class="hero-overlay">
-            <p class="hero-ar-welcome">أَهْلاً وَسَهْلاً</p>
-            <p class="hero-sub">To the Wedding of</p>
-            <h1 class="hero-name">Shamna</h1>
-            <p class="hero-amp">&amp;</p>
-            <h1 class="hero-name">Shibin</h1>
+    <!-- PAGE 04 — DATE -->
+    <section class="page" style="background:linear-gradient(180deg, var(--cream-dim), var(--cream));">
+      <div class="reveal">
+        <p class="label">Save the Date</p>
+        <div class="date-num">4</div>
+        <div class="date-month">January</div>
+        <div class="date-year">2027</div>
+        <div class="divider"><i></i></div>
+        <p class="date-time">Monday · 11:00 AM – 3:00 PM</p>
+      </div>
+    </section>
 
-            <div class="hero-divider">
-              <span></span><i></i><span></span>
-            </div>
+    <!-- PAGE 05 — VENUE -->
+    <section class="page">
+      <div class="page-bg" style="background-image:url('assets/background.png'); filter:saturate(.85) brightness(.4);"></div>
+      <div class="page-bg" style="background:linear-gradient(180deg, rgba(61,12,21,.55), rgba(36,18,9,.78));"></div>
+      <div class="reveal">
+        <p class="label on-dark">Wedding Venue</p>
+        <h2 class="name on-dark" style="font-size:48px;">Thalappara Shadi<br>Auditorium</h2>
+        <div class="divider dark"><i></i></div>
+        <p class="body-copy on-dark">Monday, 4 January 2027<br>11:00 AM – 3:00 PM</p>
+        <a class="btn-gold" id="mapBtn" href="https://maps.app.goo.gl/35NKwGqZxHeMotG67" target="_blank" rel="noopener">View Location</a>
+      </div>
+    </section>
 
-            <p class="hero-date-num">4</p>
-            <p class="hero-date-month">January 2027</p>
-            <p class="hero-date-time">11:00 AM – 3:00 PM</p>
-
-            <div class="hero-divider">
-              <span></span><i></i><span></span>
-            </div>
-
-            <p class="hero-venue">Thalappara Shadi Auditorium</p>
-          </div>
-
-          <a href="#groomSection" class="scroll-cue">
-            <span>SCROLL</span>
-            <span class="arrow-icon">&#8595;</span>
-          </a>
+    <!-- PAGE 06 — COUNTDOWN -->
+    <section class="page" id="countdownSection" style="background:linear-gradient(180deg, var(--burgundy-deep), var(--burgundy)); position:relative; overflow:hidden;">
+      <div id="confettiField" style="position:absolute; inset:0; z-index:2; pointer-events:none;"></div>
+      <div class="reveal">
+        <p class="label on-dark">Counting Down To</p>
+        <h2 class="name on-dark" style="font-size:44px;">Our Wedding Day</h2>
+        <div class="cd-grid" id="countdown">
+          <div class="cd-cell"><div class="cd-num" id="cdD">00</div><div class="cd-lab">Days</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cdH">00</div><div class="cd-lab">Hours</div></div>
         </div>
-      </section>
-
-      <!-- PAGE 01 — BRIDE -->
-      <section id="groomSection" class="page page-cream">
-        <svg class="floral left" style="top:18px;" viewBox="0 0 100 220" fill="none" aria-hidden="true">
-          <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-          <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".28"/>
-          <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".24"/>
-          <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".24"/>
-          <g transform="translate(15,20)">
-            <circle r="5" fill="currentColor" opacity=".55"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".4"/>
-            <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".4"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".4"/>
-            <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".4"/>
-          </g>
-        </svg>
-        <svg class="floral right" style="bottom:18px;" viewBox="0 0 100 220" fill="none" aria-hidden="true">
-          <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-          <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".28"/>
-          <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".24"/>
-          <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".24"/>
-          <g transform="translate(15,20)">
-            <circle r="5" fill="currentColor" opacity=".55"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".4"/>
-            <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".4"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".4"/>
-            <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".4"/>
-          </g>
-        </svg>
-
-        <div class="text-veil reveal">
-          <p class="eyebrow-ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-          <div class="divider"><i></i></div>
-          <p class="label">The Bride</p>
-          <h2 class="name letters">Shamna</h2>
-          <div class="divider"><i></i></div>
-          <p class="sub" style="margin-bottom:4px;">Daughter of</p>
-          <p class="fam-parents">Shahul Hameed &amp; Saleena</p>
+        <div class="cd-grid" style="margin-top:14px;">
+          <div class="cd-cell"><div class="cd-num" id="cdM">00</div><div class="cd-lab">Minutes</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cdS">00</div><div class="cd-lab">Seconds</div></div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- PAGE 02 — GROOM -->
-      <section class="page page-cream-alt">
-        <svg class="floral right" style="top:24%;" viewBox="0 0 100 220" fill="none" aria-hidden="true">
-          <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
-          <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".32"/>
-          <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".28"/>
-          <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".28"/>
-          <g transform="translate(15,20)">
-            <circle r="5" fill="currentColor" opacity=".6"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".45"/>
-            <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".45"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".45"/>
-            <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".45"/>
-          </g>
-        </svg>
-        <svg class="floral left" style="bottom:22%;" viewBox="0 0 100 220" fill="none" aria-hidden="true">
-          <path d="M14 210 C 10 160 22 140 16 100 C 11 70 20 50 15 20" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
-          <ellipse cx="30" cy="150" rx="16" ry="7" transform="rotate(-25 30 150)" fill="currentColor" opacity=".32"/>
-          <ellipse cx="6" cy="120" rx="14" ry="6" transform="rotate(20 6 120)" fill="currentColor" opacity=".28"/>
-          <ellipse cx="28" cy="85" rx="14" ry="6" transform="rotate(-20 28 85)" fill="currentColor" opacity=".28"/>
-          <g transform="translate(15,20)">
-            <circle r="5" fill="currentColor" opacity=".6"/><circle cx="-8" cy="-3" r="5" fill="currentColor" opacity=".45"/>
-            <circle cx="8" cy="-3" r="5" fill="currentColor" opacity=".45"/><circle cx="-6" cy="7" r="5" fill="currentColor" opacity=".45"/>
-            <circle cx="6" cy="7" r="5" fill="currentColor" opacity=".45"/>
-          </g>
-        </svg>
-
-        <div class="text-veil reveal">
-          <p class="label">The Groom</p>
-          <h2 class="name letters">Shibin</h2>
-          <div class="divider"><i></i></div>
-          <p class="sub" style="margin-bottom:4px;">Son of</p>
-          <p class="fam-parents">Sulaiman &amp; Sajidha</p>
+    <!-- PAGE 07 — SCRATCH TO REVEAL -->
+    <section class="page" style="background:linear-gradient(180deg, var(--wood), #1b0f07);">
+      <div class="reveal">
+        <p class="label on-dark">A Little Surprise</p>
+        <h2 class="name on-dark letters" style="font-size:42px;">Scratch to Reveal</h2>
+        <div class="scratch-wrap" id="scratchWrap">
+          <div class="scratch-msg"><p class="type-text" data-trigger="manual" id="scratchText">Your presence will make our celebration even more special.</p></div>
+          <canvas id="scratchCanvas"></canvas>
         </div>
-      </section>
+        <p class="scratch-hint">Scratch the gold surface</p>
+      </div>
+    </section>
 
-      <!-- PAGE 03 — SAVE THE DATE -->
-      <section class="page page-cream">
-        <div class="text-veil reveal">
-          <p class="label">Save the Date</p>
-          <div class="date-num">4</div>
-          <div class="date-month">January</div>
-          <div class="date-year">2027</div>
-          <div class="divider"><i></i></div>
-          <p class="date-time">Monday · 11:00 AM – 3:00 PM</p>
-          <p class="sub" style="font-size:13px; margin-top:4px; margin-bottom:0;">26 Rajab 1448 AH</p>
-          <button type="button" id="addToCalendarBtn" class="btn-gold">Save to Calendar</button>
-        </div>
-      </section>
+    <!-- FINAL CLOSING -->
+    <section id="closing" class="page">
+      <div class="reveal">
+        <p class="closing-dua">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+        <div class="divider dark"><i></i></div>
+        <h2 class="name" style="font-size:54px;">Shamna</h2>
+        <p class="sub" style="font-size:22px; margin:2px 0;">&amp;</p>
+        <h2 class="name" style="font-size:54px;">Shibin</h2>
+        <div class="divider dark"><i></i></div>
+        <p class="sub" style="margin-bottom:4px;">4 January 2027</p>
+        <p class="sub">11:00 AM – 3:00 PM</p>
+        <p class="body-copy on-dark type-text" style="margin-top:26px; font-family:var(--serif); font-style:italic; font-size:19px;">Together in faith, towards forever.</p>
+      </div>
+    </section>
 
-      <!-- PAGE 04 — VENUE -->
-      <section class="page page-dark-venue">
-        <div class="reveal">
-          <p class="label on-dark">Wedding Venue</p>
-          <h2 class="name on-dark" style="font-size:48px;">Thalappara Shadi<br>Auditorium</h2>
-          <div class="divider dark"><i></i></div>
-          <p class="body-copy on-dark">Monday, 4 January 2027<br>11:00 AM – 3:00 PM</p>
-          <a class="btn-gold" href="https://maps.app.goo.gl/35NKwGqZxHeMotG67" target="_blank" rel="noopener noreferrer">View Location</a>
-        </div>
-      </section>
+  </main>
 
-      <!-- PAGE 05 — COUNTDOWN -->
-      <section class="page page-burgundy" id="countdownSection">
-        <div id="confettiField" class="confetti-field" aria-hidden="true"></div>
-        <div class="reveal">
-          <p class="label on-dark">Counting Down To</p>
-          <h2 class="name on-dark" style="font-size:46px;">Our Wedding Day</h2>
-          <div class="cd-grid" id="countdown">
-            <div class="cd-cell"><div class="cd-num" id="days">00</div><div class="cd-lab">Days</div></div>
-            <div class="cd-cell"><div class="cd-num" id="hours">00</div><div class="cd-lab">Hours</div></div>
-          </div>
-          <div class="cd-grid" style="margin-top:14px;">
-            <div class="cd-cell"><div class="cd-num" id="minutes">00</div><div class="cd-lab">Minutes</div></div>
-            <div class="cd-cell"><div class="cd-num" id="seconds">00</div><div class="cd-lab">Seconds</div></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAGE 06 — SCRATCH TO REVEAL -->
-      <section class="page page-wood">
-        <div class="reveal">
-          <p class="label on-dark">A Little Surprise</p>
-          <h2 class="name on-dark letters" style="font-size:42px;">Scratch to Reveal</h2>
-          <div class="scratch-wrap" id="scratchWrap">
-            <div class="scratch-msg">
-              <p class="type-text" data-trigger="manual" id="scratchText">Your presence will make our celebration even more special.</p>
-            </div>
-            <canvas id="scratchCanvas"></canvas>
-          </div>
-          <p class="scratch-hint" id="scratchHint">Scratch the gold surface</p>
-        </div>
-      </section>
-
-      <!-- FINAL CLOSING -->
-      <section id="closing" class="page">
-        <div class="reveal">
-          <p class="closing-dua">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
-          <div class="divider dark"><i></i></div>
-          <h2 class="name" style="font-size:56px;">Shamna</h2>
-          <p class="sub on-dark" style="font-size:22px; margin:2px 0;">&amp;</p>
-          <h2 class="name" style="font-size:56px;">Shibin</h2>
-          <div class="divider dark"><i></i></div>
-          <p class="sub on-dark" style="margin-bottom:4px;">4 January 2027</p>
-          <p class="sub on-dark">11:00 AM – 3:00 PM</p>
-          <p class="body-copy on-dark" style="margin-top:22px; font-family:var(--serif); font-style:italic; font-size:18px;">Thalappara Shadi Auditorium</p>
-        </div>
-      </section>
-
-    </main>
-
+  <!-- Heartfelt Thoughts -->
+  <div style="text-align:center; padding:32px 24px 44px; background:var(--wood); position:relative; z-index:5; border-top:1px solid rgba(198,161,91,0.22);">
+    <p style="font-family:var(--body); font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin:0 0 10px; opacity:.9;">Heartfelt Thoughts</p>
+    <div style="display:flex; align-items:center; justify-content:center; gap:9px; width:100px; margin:0 auto 16px;">
+      <span style="flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold-light), transparent);"></span>
+      <i style="width:5px; height:5px; border:1px solid var(--gold-light); transform:rotate(45deg); display:block; flex:none;"></i>
+      <span style="flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold-light), transparent);"></span>
+    </div>
+    <p style="font-family:var(--serif); font-style:italic; font-size:18px; line-height:1.6; color:var(--cream); max-width:380px; margin:0 auto 14px; text-shadow:0 1px 4px rgba(0,0,0,.4);">
+      &ldquo;Your presence and prayers will make our celebration truly special as we step together into this new chapter of love and faith.&rdquo;
+    </p>
+    <p style="font-family:var(--body); font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold-dim); margin:0;">
+      — With Love &amp; Prayers —
+    </p>
   </div>
 
-  <script src="app.js"></script>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>

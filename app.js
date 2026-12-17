@@ -1,631 +1,122 @@
 /* ==========================================================================
-   SHAMNA & SHIBIN — WEDDING INVITATION INTERACTIVE SCRIPT
-   Includes:
-   - Split Gate Opening & Background Wedding Music
-   - 60fps Scroll-Scrubbed Background Video Canvas Engine (+ optional MP4 scrub)
-   - Scroll Reveals, Letter-by-Letter Names & Typewriter Text
-   - Live Countdown to 4 January 2027 + Confetti
-   - Interactive Gold Foil Scratch Card
-   - Session-only Gate State (sessionStorage, no database)
+   SHAMNA & SHIBIN — WEDDING INVITATION SCRIPT (Unais-Abra Style)
    ========================================================================== */
-
 (function () {
   'use strict';
 
-  // Local MP4 background video (downloaded from Pinterest pin) scrubbed on scroll
-  const CUSTOM_BG_VIDEO_SRC = 'assets/bg-video.mp4';
-  // Target wedding start: Monday, 4 January 2027, 11:00 AM IST (+05:30)
-  const WEDDING_START_ISO = '2027-01-04T11:00:00+05:30';
+  const WEDDING_START = '2027-01-04T11:00:00+05:30';
   const MAPS_URL = 'https://maps.app.goo.gl/35NKwGqZxHeMotG67';
-  const SESSION_GATE_KEY = 'shamna_shibin_gate_opened_v1';
 
   const body = document.body;
-  const welcomeGate = document.getElementById('opening');
-  const gateLeft = document.getElementById('gateLeft');
-  const gateRight = document.getElementById('gateRight');
-  const gateCenterContent = document.getElementById('gateCenterContent');
+  const opening = document.getElementById('opening');
   const openBtn = document.getElementById('openBtn');
-  const mainContent = document.getElementById('story');
-  const bgMusic = document.getElementById('bgMusic');
-  const audioToggle = document.getElementById('audioToggle');
-  const scrollProgressBar = document.getElementById('scrollProgressBar');
+  const story = document.getElementById('story');
+  const bgSong = document.getElementById('bgSong');
+  const muteBtn = document.getElementById('muteBtn');
+  const mapBtn = document.getElementById('mapBtn');
 
-  let gateOpened = false;
-
-  /* ------------------------------------------------------------------------
-     1. BACKGROUND MUSIC PLAYER (uses assets/bg-music.mp4 & assets/music.mp3)
-     ------------------------------------------------------------------------ */
-  const AmbientMusic = (function () {
-    let isPlaying = false;
-
-    function start() {
-      if (!bgMusic) return false;
-      bgMusic.volume = 0.7;
-      const playPromise = bgMusic.play();
-      if (playPromise && playPromise.then) {
-        playPromise
-          .then(() => {
-            isPlaying = true;
-            audioToggle.classList.add('playing');
-          })
-          .catch(() => {
-            isPlaying = false;
-            audioToggle.classList.remove('playing');
-          });
-      } else {
-        isPlaying = !bgMusic.paused;
-        audioToggle.classList.toggle('playing', isPlaying);
-      }
-      return true;
-    }
-
-    function stop() {
-      if (bgMusic) bgMusic.pause();
-      isPlaying = false;
-      audioToggle.classList.remove('playing');
-    }
-
-    function toggle() {
-      if (bgMusic && !bgMusic.paused) {
-        stop();
-      } else {
-        start();
-      }
-    }
-
-    return { start, stop, toggle };
-  })();
-
-  audioToggle.addEventListener('click', AmbientMusic.toggle);
-
-  /* ------------------------------------------------------------------------
-     2. BACKGROUND SCROLL VIDEO ANIMATION ENGINE
-        60fps Progressive WebP Frame Sequence with Sub-Frame Crossfade +
-        dt-normalized Exponential Scroll Smoothing (fallback: MP4 / Canvas)
-     ------------------------------------------------------------------------ */
-  function initScrollVideoEngine() {
-    const canvas = document.getElementById('bgScrollVideoCanvas');
-    const videoEl = document.getElementById('bgScrollVideoEl');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
-
-    const FRAME_COUNT = 120;
-    const frames = new Array(FRAME_COUNT);
-    const frameLoaded = new Array(FRAME_COUNT).fill(false);
-    let anyFrameLoaded = false;
-
-    function loadFrame(idx) {
-      if (frames[idx]) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        frameLoaded[idx] = true;
-        anyFrameLoaded = true;
-      };
-      img.src = `assets/frames/f${String(idx).padStart(3, '0')}.webp`;
-      frames[idx] = img;
-    }
-
-    // Priority progressive load: frame 0 -> every 4th keyframe -> remaining frames
-    loadFrame(0);
-    for (let i = 4; i < FRAME_COUNT; i += 4) loadFrame(i);
-    setTimeout(() => {
-      for (let i = 0; i < FRAME_COUNT; i++) loadFrame(i);
-    }, 60);
-
-    // Fallback MP4 only if no WebP frame loads
-    if (CUSTOM_BG_VIDEO_SRC && videoEl) {
-      videoEl.src = CUSTOM_BG_VIDEO_SRC;
-      videoEl.addEventListener('loadeddata', () => {
-        if (!anyFrameLoaded) {
-          videoEl.classList.add('active');
-          videoEl.currentTime = 0;
-        }
-      });
-      videoEl.addEventListener('error', () => {
-        videoEl.classList.remove('active');
-      });
-    }
-
-    let width = 0;
-    let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const container = canvas.parentElement;
-      width = (container && container.clientWidth) || Math.min(480, window.innerWidth);
-      height = (container && container.clientHeight) || window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    // Particle pool (gold motes, candlelight bokeh, floating rose-gold petals)
-    const particles = [];
-    const particleCount = 68;
-    for (let i = 0; i < particleCount; i++) {
-      const isBokeh = i < 16;
-      const isPetal = i >= 16 && i < 32;
-      particles.push({
-        x: Math.random(),
-        y: Math.random(),
-        z: 0.25 + Math.random() * 0.95,
-        radius: isBokeh ? (18 + Math.random() * 44) : isPetal ? (4 + Math.random() * 4.5) : (1 + Math.random() * 2.2),
-        speedY: (0.00018 + Math.random() * 0.00038),
-        swayAmp: 0.008 + Math.random() * 0.02,
-        swayFreq: 1 + Math.random() * 2.5,
-        phase: Math.random() * Math.PI * 2,
-        alpha: isBokeh ? (0.05 + Math.random() * 0.08) : (0.28 + Math.random() * 0.55),
-        kind: isBokeh ? 'bokeh' : isPetal ? 'petal' : 'mote',
-        rot: Math.random() * Math.PI * 2
-      });
-    }
-
-    let targetProgress = 0;
-    let smoothProgress = 0;
-    let prevProgress = 0;
-    let scrollVelocity = 0;
-    let ambientTime = 0;
-    let lastTimestamp = performance.now();
-    let lastScrollY = window.scrollY || 0;
-
-    function computeScrollProgress() {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) return 0;
-      return Math.max(0, Math.min(1, window.scrollY / docHeight));
-    }
-
-    function updateProgressBar() {
-      const currentY = window.scrollY || 0;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pageRatio = docHeight > 0 ? Math.max(0, Math.min(1, currentY / docHeight)) : 0;
-
-      if (scrollProgressBar) {
-        scrollProgressBar.style.width = (pageRatio * 100).toFixed(2) + '%';
-      }
-
-      const dy = currentY - lastScrollY;
-      lastScrollY = currentY;
-
-      if (currentY <= 12 || docHeight <= 0) {
-        // Returned to top: reset directly to frame 0 (start) without reversing
-        targetProgress = 0;
-        smoothProgress = 0;
-        prevProgress = 0;
-      } else if (dy > 0) {
-        // Scrolling down: advance video forward only (never reverse on scroll up)
-        targetProgress = Math.min(1, targetProgress + dy / docHeight);
-      }
-    }
-
-    function syncInitialScroll() {
-      lastScrollY = window.scrollY || 0;
-      const initial = computeScrollProgress();
-      targetProgress = initial;
-      smoothProgress = initial;
-      prevProgress = initial;
-      if (scrollProgressBar) {
-        scrollProgressBar.style.width = (initial * 100).toFixed(2) + '%';
-      }
-    }
-
-    window.addEventListener('scroll', updateProgressBar, { passive: true });
-    window.addEventListener('load', syncInitialScroll);
-    syncInitialScroll();
-
-    function findNearestLoaded(idx) {
-      if (frameLoaded[idx]) return idx;
-      for (let offset = 1; offset < FRAME_COUNT; offset++) {
-        if (idx - offset >= 0 && frameLoaded[idx - offset]) return idx - offset;
-        if (idx + offset < FRAME_COUNT && frameLoaded[idx + offset]) return idx + offset;
-      }
-      return -1;
-    }
-
-    function drawImageCover(img, zoom, alpha) {
-      if (!img || !img.naturalWidth || !img.naturalHeight) return;
-      const imgRatio = img.naturalWidth / img.naturalHeight;
-      const viewRatio = width / height;
-      let drawW, drawH;
-      if (viewRatio > imgRatio) {
-        drawW = width * zoom;
-        drawH = drawW / imgRatio;
-      } else {
-        drawH = height * zoom;
-        drawW = drawH * imgRatio;
-      }
-      const dx = (width - drawW) * 0.5;
-      const dy = (height - drawH) * 0.5;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(img, dx, dy, drawW, drawH);
-    }
-
-    // Draw an ornate pointed Mughal / Islamic arch silhouette
-    function drawPointedArch(cx, cy, w, h, strokeStyle, lineWidth, fillStyle) {
-      const halfW = w * 0.5;
-      const topY = cy - h * 0.5;
-      const botY = cy + h * 0.5;
-      const shoulderY = cy - h * 0.08;
-
-      ctx.beginPath();
-      ctx.moveTo(cx - halfW, botY);
-      ctx.lineTo(cx - halfW, shoulderY);
-      ctx.bezierCurveTo(
-        cx - halfW, topY + h * 0.18,
-        cx - halfW * 0.25, topY + h * 0.06,
-        cx, topY
-      );
-      ctx.bezierCurveTo(
-        cx + halfW * 0.25, topY + h * 0.06,
-        cx + halfW, topY + h * 0.18,
-        cx + halfW, shoulderY
-      );
-      ctx.lineTo(cx + halfW, botY);
-      if (fillStyle) {
-        ctx.fillStyle = fillStyle;
-        ctx.fill();
-      }
-      if (strokeStyle) {
-        ctx.strokeStyle = strokeStyle;
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
-      }
-    }
-
-    // Draw rotating geometric mandala synced with scroll position
-    function drawMandala(cx, cy, radius, angle, alpha) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(angle);
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = '#e6cd8f';
-
-      // Outer concentric rings
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 12-petal sacred geometry
-      const petals = 12;
-      for (let i = 0; i < petals; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI * 2) / petals);
-        ctx.beginPath();
-        ctx.moveTo(0, -radius * 0.25);
-        ctx.quadraticCurveTo(radius * 0.22, -radius * 0.6, 0, -radius * 0.96);
-        ctx.quadraticCurveTo(-radius * 0.22, -radius * 0.6, 0, -radius * 0.25);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    // Draw sweeping golden silk ribbons
-    function drawSilkRibbons(p, t) {
-      const ribbonCount = 3;
-      for (let r = 0; r < ribbonCount; r++) {
-        const yBase = height * (0.28 + r * 0.24) + Math.sin(p * 6 + r) * 35;
-        const grad = ctx.createLinearGradient(0, yBase - 80, width, yBase + 80);
-        grad.addColorStop(0, 'rgba(212, 184, 149, 0)');
-        grad.addColorStop(0.35, `rgba(229, 196, 151, ${0.07 + r * 0.015})`);
-        grad.addColorStop(0.65, `rgba(247, 242, 234, ${0.11 + r * 0.015})`);
-        grad.addColorStop(1, 'rgba(212, 184, 149, 0)');
-
-        ctx.beginPath();
-        ctx.moveTo(0, yBase);
-        for (let x = 0; x <= width; x += 36) {
-          const wave = Math.sin(x * 0.0045 + p * 8.5 + t * 0.6 + r * 1.6) * (32 + r * 10);
-          const wave2 = Math.cos(x * 0.0025 - p * 5 + r) * 18;
-          ctx.lineTo(x, yBase + wave + wave2);
-        }
-        ctx.lineTo(width, yBase + 110);
-        ctx.lineTo(0, yBase + 110);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-      }
-    }
-
-    function renderFrame(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
-      lastTimestamp = now;
-      ambientTime += dt;
-
-      // Frame-rate independent exponential smoothing (identical silky curve on 60Hz & 120Hz)
-      const smoothFactor = 1 - Math.exp(-7.5 * dt);
-      smoothProgress += (targetProgress - smoothProgress) * smoothFactor;
-      scrollVelocity = (smoothProgress - prevProgress) / dt;
-      prevProgress = smoothProgress;
-
-      const p = smoothProgress;
-
-      if (anyFrameLoaded) {
-        // Ensure MP4 fallback stays paused when frame sequence is driving the canvas
-        if (videoEl && videoEl.classList.contains('active')) {
-          videoEl.classList.remove('active');
-        }
-
-        const exactIdx = p * (FRAME_COUNT - 1);
-        const idxA = Math.floor(exactIdx);
-        const idxB = Math.min(FRAME_COUNT - 1, idxA + 1);
-        const blend = exactIdx - idxA;
-
-        const nearestA = findNearestLoaded(idxA);
-        const nearestB = findNearestLoaded(idxB);
-        const breathZoom = 1.015 + 0.015 * Math.sin(ambientTime * 0.45);
-
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = '#241209';
-        ctx.fillRect(0, 0, width, height);
-
-        if (nearestA !== -1) {
-          drawImageCover(frames[nearestA], breathZoom, 1);
-        }
-        if (nearestB !== -1 && nearestB !== nearestA && blend > 0.004) {
-          drawImageCover(frames[nearestB], breathZoom, blend);
-        }
-        ctx.globalAlpha = 1;
-      } else {
-        // Fallback procedural canvas + MP4 until WebP frames load
-        if (
-          videoEl &&
-          videoEl.classList.contains('active') &&
-          videoEl.duration &&
-          !isNaN(videoEl.duration) &&
-          !videoEl.seeking
-        ) {
-          const effectiveDur = Math.max(0.5, videoEl.duration - 3);
-          const targetTime = Math.min(effectiveDur - 0.02, Math.max(0, p * effectiveDur));
-          if (Math.abs(videoEl.currentTime - targetTime) > 0.035) {
-            videoEl.currentTime = targetTime;
-          }
-        }
-
-        const bgGrad = ctx.createRadialGradient(
-          width * (0.5 + Math.sin(p * Math.PI * 2) * 0.12),
-          height * (0.38 + p * 0.16),
-          width * 0.05,
-          width * 0.5,
-          height * 0.5,
-          Math.max(width, height) * 0.9
-        );
-
-        const rTop = Math.round(92 - p * 31);
-        const gTop = Math.round(18 - p * 6);
-        const bTop = Math.round(32 - p * 11);
-        bgGrad.addColorStop(0, `rgb(${rTop}, ${gTop}, ${bTop})`);
-        bgGrad.addColorStop(0.55, '#3d0c15');
-        bgGrad.addColorStop(1, '#241209');
-
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        const mandalaRadius = Math.min(width, height) * (0.36 + 0.08 * Math.sin(p * Math.PI));
-        drawMandala(
-          width * 0.5,
-          height * 0.48,
-          mandalaRadius,
-          p * Math.PI * 1.4 + ambientTime * 0.06,
-          0.13 + 0.06 * Math.sin(p * Math.PI)
-        );
-
-        const archLayers = 5;
-        const archScrollPhase = (p * 3.2) % 1;
-        for (let i = 0; i < archLayers; i++) {
-          const layerDepth = (i + (1 - archScrollPhase)) / archLayers;
-          const scale = 0.25 + Math.pow(layerDepth, 1.5) * 1.55;
-          const archW = Math.min(width * 0.92, 540) * scale;
-          const archH = height * 0.88 * scale;
-          const alpha = Math.sin(layerDepth * Math.PI) * 0.26;
-
-          drawPointedArch(
-            width * 0.5,
-            height * 0.52,
-            archW,
-            archH,
-            `rgba(229, 196, 151, ${alpha.toFixed(3)})`,
-            1.2,
-            `rgba(212, 184, 149, ${(alpha * 0.07).toFixed(3)})`
-          );
-        }
-
-        drawSilkRibbons(p, ambientTime);
-      }
-
-      // Subtle floating golden motes & bokeh over the video
-      const scrollImpulse = scrollVelocity * 0.025;
-      for (let i = 0; i < particles.length; i++) {
-        const pt = particles[i];
-        pt.y -= (pt.speedY * 50 * dt * pt.z) + scrollImpulse * pt.z;
-        if (pt.y < -0.08) pt.y = 1.08;
-        if (pt.y > 1.08) pt.y = -0.08;
-
-        const sway = Math.sin(ambientTime * pt.swayFreq + pt.phase + p * 6) * pt.swayAmp;
-        const px = (pt.x + sway) * width;
-        const py = pt.y * height;
-
-        if (pt.kind === 'bokeh') {
-          const orb = ctx.createRadialGradient(px, py, 0, px, py, pt.radius);
-          orb.addColorStop(0, `rgba(247, 242, 234, ${pt.alpha * 0.55})`);
-          orb.addColorStop(0.5, `rgba(229, 196, 151, ${pt.alpha * 0.24})`);
-          orb.addColorStop(1, 'rgba(212, 184, 149, 0)');
-          ctx.fillStyle = orb;
-          ctx.beginPath();
-          ctx.arc(px, py, pt.radius, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (pt.kind === 'petal') {
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(pt.rot + ambientTime * 0.5 + p * 5);
-          ctx.fillStyle = `rgba(229, 196, 151, ${pt.alpha * 0.36})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, pt.radius, pt.radius * 0.48, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        } else {
-          const twinkle = 0.65 + 0.35 * Math.sin(ambientTime * 2.5 + pt.phase);
-          ctx.fillStyle = `rgba(247, 242, 234, ${(pt.alpha * twinkle * 0.65).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(px, py, pt.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      requestAnimationFrame(renderFrame);
-    }
-
-    requestAnimationFrame(renderFrame);
+  if (mapBtn && /^https?:\/\//i.test(MAPS_URL)) {
+    mapBtn.href = MAPS_URL;
   }
 
-  /* ------------------------------------------------------------------------
-     3. SPLIT GATE OPENING
-     ------------------------------------------------------------------------ */
-  function unlockVideoForScrub() {
-    const videoEl = document.getElementById('bgScrollVideoEl');
-    if (!videoEl || !videoEl.src) return;
-    const p = videoEl.play();
-    if (p && p.then) {
-      p.then(() => {
-        videoEl.pause();
-        videoEl.currentTime = 0;
-      }).catch(() => {});
+  /* ---------- background music ---------- */
+  function playSong() {
+    if (!bgSong) return;
+    bgSong.volume = 0.65;
+    if (!bgSong.paused) return;
+    const p = bgSong.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        const retry = () => {
+          document.removeEventListener('pointerdown', retry);
+          document.removeEventListener('touchstart', retry);
+          document.removeEventListener('keydown', retry);
+          if (bgSong.paused) playSong();
+        };
+        document.addEventListener('pointerdown', retry, { once: true });
+        document.addEventListener('touchstart', retry, { once: true, passive: true });
+        document.addEventListener('keydown', retry, { once: true });
+      });
     }
   }
 
-  function revealMainImmediately() {
-    gateOpened = true;
-    welcomeGate.style.display = 'none';
-    mainContent.hidden = false;
+  if (muteBtn && bgSong) {
+    muteBtn.addEventListener('click', () => {
+      if (bgSong.paused && !bgSong.muted) {
+        playSong();
+        return;
+      }
+      bgSong.muted = !bgSong.muted;
+      muteBtn.innerHTML = bgSong.muted ? '&#9835;&#x0338;' : '&#9835;';
+      muteBtn.style.opacity = bgSong.muted ? '.55' : '1';
+    });
+  }
+
+  /* ---------- carved door opening reveal ---------- */
+  let opened = false;
+  function enterStory() {
+    if (opened) return;
+    opened = true;
+
+    playSong();
+    opening.classList.add('doors-open');
+    story.hidden = false;
     body.classList.remove('locked');
-    audioToggle.classList.remove('hidden');
-    AmbientMusic.start();
-    const resumeOnGesture = () => {
-      if (bgMusic && bgMusic.paused) AmbientMusic.start();
-    };
-    document.addEventListener('pointerdown', resumeOnGesture, { once: true });
-    document.addEventListener('touchstart', resumeOnGesture, { once: true, passive: true });
-    initScrollAnimations();
-    initLetterReveals();
+    window.scrollTo(0, 0);
+
+    initReveal();
     initTypewriters();
-    requestAnimationFrame(() => requestAnimationFrame(sizeScratchCanvas));
-  }
-
-  function openInvitationGate() {
-    if (gateOpened) return;
-    gateOpened = true;
-
-    try {
-      sessionStorage.setItem(SESSION_GATE_KEY, '1');
-    } catch (err) {
-      // Ignore if sessionStorage is restricted
-    }
-
-    // Start music synchronously within tap gesture for mobile autoplay compatibility
-    AmbientMusic.start();
-    unlockVideoForScrub();
-    gateCenterContent.classList.add('fade-out');
-    gateLeft.classList.add('open');
-    gateRight.classList.add('open');
+    initLetters();
+    requestAnimationFrame(() => requestAnimationFrame(sizeCanvas));
 
     setTimeout(() => {
-      mainContent.hidden = false;
-      body.classList.remove('locked');
-      window.scrollTo(0, 0);
-      audioToggle.classList.remove('hidden');
-      initScrollAnimations();
-      initLetterReveals();
-      initTypewriters();
-      requestAnimationFrame(() => requestAnimationFrame(sizeScratchCanvas));
-    }, 420);
+      opening.classList.add('opened');
+    }, 680);
 
     setTimeout(() => {
-      welcomeGate.style.display = 'none';
-    }, 1150);
+      opening.style.display = 'none';
+    }, 1300);
   }
 
-  // Restore opened gate within the same browser session on refresh
-  try {
-    if (sessionStorage.getItem(SESSION_GATE_KEY) === '1') {
-      revealMainImmediately();
-    }
-  } catch (err) {
-    // Ignore if sessionStorage is restricted
+  if (openBtn) {
+    openBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      enterStory();
+    });
+  }
+  if (opening) {
+    opening.addEventListener('click', enterStory);
   }
 
-  openBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    openInvitationGate();
-  });
-  welcomeGate.addEventListener('click', openInvitationGate);
-
-  /* ------------------------------------------------------------------------
-     4. SCROLL REVEALS, LETTERS & TYPEWRITER
-     ------------------------------------------------------------------------ */
-  function initScrollAnimations() {
+  /* ---------- gentle reveal on scroll ---------- */
+  function initReveal() {
     const items = document.querySelectorAll('.reveal');
-    const io = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          observer.unobserve(entry.target);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.25 });
-
+    }, { threshold: 0.3 });
     items.forEach((el) => io.observe(el));
   }
 
-  function initLetterReveals() {
-    const els = document.querySelectorAll('.letters');
-    els.forEach((el) => {
-      if (el.dataset.split) return;
-      el.dataset.split = '1';
-      const text = el.textContent.trim();
-      el.textContent = '';
-      text.split('').forEach((ch, idx) => {
-        const span = document.createElement('span');
-        span.className = 'char';
-        span.style.transitionDelay = (idx * 55) + 'ms';
-        span.textContent = ch === ' ' ? '\u00A0' : ch;
-        el.appendChild(span);
-      });
-    });
-
-    const io = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.35 });
-
-    els.forEach((el) => io.observe(el));
-  }
-
+  /* ---------- typewriter text ---------- */
   function typeOut(el, speed) {
     if (!el || el.dataset.typed) return;
     el.dataset.typed = '1';
-    const fullText = el.textContent.trim();
+    const full = el.textContent;
     el.textContent = '';
     const cursor = document.createElement('span');
     cursor.className = 'type-cursor';
     let i = 0;
-
     (function step() {
-      if (i <= fullText.length) {
-        el.textContent = fullText.slice(0, i);
+      if (i <= full.length) {
+        el.textContent = full.slice(0, i);
         el.appendChild(cursor);
         i++;
-        setTimeout(step, speed || 28);
+        setTimeout(step, speed || 36);
       } else {
         cursor.remove();
       }
@@ -634,232 +125,177 @@
 
   function initTypewriters() {
     const items = document.querySelectorAll('.type-text:not([data-trigger="manual"])');
-    const io = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          typeOut(entry.target, 26);
-          observer.unobserve(entry.target);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          typeOut(e.target);
+          io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.45 });
-
+    }, { threshold: 0.55 });
     items.forEach((el) => io.observe(el));
   }
 
-  /* ------------------------------------------------------------------------
-     5. LIVE COUNTDOWN & CONFETTI
-     ------------------------------------------------------------------------ */
+  /* ---------- letter-by-letter name reveal ---------- */
+  function initLetters() {
+    const els = document.querySelectorAll('.letters');
+    els.forEach((el) => {
+      if (el.dataset.split) return;
+      el.dataset.split = '1';
+      const text = el.textContent;
+      el.textContent = '';
+      text.split('').forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.style.transitionDelay = (idx * 35) + 'ms';
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+        el.appendChild(span);
+      });
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.45 });
+    els.forEach((el) => io.observe(el));
+  }
+
+  /* ---------- confetti burst on countdown finish ---------- */
   let confettiFired = false;
   function spawnConfetti() {
     const field = document.getElementById('confettiField');
     if (!field || confettiFired) return;
     confettiFired = true;
     const colors = ['#e6cd8f', '#c6a15b', '#efe4cc', '#ffffff'];
-    for (let i = 0; i < 45; i++) {
-      const piece = document.createElement('div');
-      piece.className = 'confetti-piece';
+    for (let i = 0; i < 50; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
       const size = 4 + Math.random() * 5;
-      piece.style.width = size + 'px';
-      piece.style.height = size * 1.6 + 'px';
-      piece.style.left = Math.random() * 100 + '%';
-      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-      piece.style.animationDuration = 2.2 + Math.random() * 1.5 + 's';
-      piece.style.animationDelay = Math.random() * 0.6 + 's';
-      field.appendChild(piece);
-      setTimeout(() => piece.remove(), 4200);
+      p.style.width = size + 'px';
+      p.style.height = (size * 1.6) + 'px';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      p.style.animationDelay = (Math.random() * 0.6) + 's';
+      p.style.opacity = String(0.7 + Math.random() * 0.3);
+      field.appendChild(p);
+      setTimeout(() => { if (p.isConnected) p.remove(); }, 4200);
     }
   }
 
-  const targetMs = new Date(WEDDING_START_ISO).getTime();
-  const dEl = document.getElementById('days');
-  const hEl = document.getElementById('hours');
-  const mEl = document.getElementById('minutes');
-  const sEl = document.getElementById('seconds');
-
-  function pad(n) {
-    return String(n).padStart(2, '0');
-  }
-
-  function updateCountdown() {
-    const diff = Math.max(0, targetMs - Date.now());
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor((diff % 86400000) / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-
-    if (dEl) dEl.textContent = pad(d);
-    if (hEl) hEl.textContent = pad(h);
-    if (mEl) mEl.textContent = pad(m);
-    if (sEl) sEl.textContent = pad(s);
-
-    if (diff <= 0) {
-      spawnConfetti();
+  /* ---------- countdown ---------- */
+  function pad(n) { return String(n).padStart(2, '0'); }
+  const target = new Date(WEDDING_START).getTime();
+  let cdTimer;
+  function tickCountdown() {
+    const remaining = Math.max(0, target - Date.now());
+    let rest = remaining;
+    const d = Math.floor(rest / 86400000); rest -= d * 86400000;
+    const h = Math.floor(rest / 3600000); rest -= h * 3600000;
+    const m = Math.floor(rest / 60000); rest -= m * 60000;
+    const sec = Math.floor(rest / 1000);
+    const dD = document.getElementById('cdD');
+    const dH = document.getElementById('cdH');
+    const dM = document.getElementById('cdM');
+    const dS = document.getElementById('cdS');
+    if (dD) {
+      dD.textContent = pad(d);
+      dH.textContent = pad(h);
+      dM.textContent = pad(m);
+      dS.textContent = pad(sec);
+    }
+    if (remaining <= 0) {
       clearInterval(cdTimer);
+      spawnConfetti();
     }
   }
+  tickCountdown();
+  cdTimer = setInterval(tickCountdown, 1000);
 
-  updateCountdown();
-  const cdTimer = setInterval(updateCountdown, 1000);
+  /* ---------- scratch card ---------- */
+  const wrap = document.getElementById('scratchWrap');
+  const canvas = document.getElementById('scratchCanvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  let scratchDone = false;
 
-  /* ------------------------------------------------------------------------
-     6. INTERACTIVE GOLD FOIL SCRATCH CARD
-     ------------------------------------------------------------------------ */
-  const scratchWrap = document.getElementById('scratchWrap');
-  const scratchCanvas = document.getElementById('scratchCanvas');
-  const scratchCtx = scratchCanvas ? scratchCanvas.getContext('2d') : null;
-  const scratchHint = document.getElementById('scratchHint');
-  let scratchRevealed = false;
-  let isScratching = false;
-  let lastPt = null;
+  function sizeCanvas() {
+    if (!wrap || !canvas || !ctx || scratchDone) return;
+    const r = wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    canvas.width = r.width;
+    canvas.height = r.height;
+    drawGoldLayer();
+  }
 
-  function drawGoldFoil() {
-    if (!scratchCanvas || !scratchCtx || !scratchCanvas.width || !scratchCanvas.height) return;
-    const w = scratchCanvas.width;
-    const h = scratchCanvas.height;
-
-    const grad = scratchCtx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#e6cd8f');
-    grad.addColorStop(0.5, '#c6a15b');
-    grad.addColorStop(1, '#9c7e42');
-
-    scratchCtx.globalCompositeOperation = 'source-over';
-    scratchCtx.fillStyle = grad;
-    scratchCtx.fillRect(0, 0, w, h);
-
-    // Subtle metallic shimmer speckles
-    scratchCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  function drawGoldLayer() {
+    const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    g.addColorStop(0, '#e6cd8f');
+    g.addColorStop(0.5, '#c6a15b');
+    g.addColorStop(1, '#9c7e42');
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
     for (let i = 0; i < 40; i++) {
-      scratchCtx.beginPath();
-      scratchCtx.arc(Math.random() * w, Math.random() * h, 0.3 + Math.random() * 1.6, 0, Math.PI * 2);
-      scratchCtx.fill();
+      ctx.beginPath();
+      ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 1.6 + 0.3, 0, Math.PI * 2);
+      ctx.fill();
     }
-
-    scratchCtx.textAlign = 'center';
-    scratchCtx.textBaseline = 'middle';
-    scratchCtx.fillStyle = 'rgba(58, 36, 22, 0.65)';
-    scratchCtx.font = '600 13px "EB Garamond", serif';
-    scratchCtx.fillText('S C R A T C H', w / 2, h / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(58,36,22,.55)';
+    ctx.font = '600 13px "EB Garamond", serif';
+    ctx.fillText('S C R A T C H', canvas.width / 2, canvas.height / 2);
   }
 
-  function sizeScratchCanvas() {
-    if (!scratchWrap || !scratchCanvas || scratchRevealed) return;
-    const rect = scratchWrap.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    scratchCanvas.width = rect.width;
-    scratchCanvas.height = rect.height;
-    drawGoldFoil();
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+
+  function erase(x, y) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  window.addEventListener('resize', sizeScratchCanvas);
-
-  function getPointerPos(e) {
-    const rect = scratchCanvas.getBoundingClientRect();
-    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
-    return {
-      x: pt.clientX - rect.left,
-      y: pt.clientY - rect.top
-    };
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
   }
 
-  function scratchAt(pos) {
-    if (!scratchCtx || scratchRevealed) return;
-    scratchCtx.globalCompositeOperation = 'destination-out';
-    scratchCtx.beginPath();
-    scratchCtx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
-    scratchCtx.fill();
-
-    if (lastPt) {
-      scratchCtx.beginPath();
-      scratchCtx.moveTo(lastPt.x, lastPt.y);
-      scratchCtx.lineTo(pos.x, pos.y);
-      scratchCtx.lineWidth = 38;
-      scratchCtx.lineCap = 'round';
-      scratchCtx.stroke();
+  function checkProgress() {
+    if (scratchDone || !canvas.width || !canvas.height) return;
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let clear = 0;
+    const total = data.length / 4;
+    for (let i = 3; i < data.length; i += 4 * 17) {
+      if (data[i] < 80) clear++;
     }
-    lastPt = pos;
-  }
-
-  function checkScratchCompletion() {
-    if (scratchRevealed || !scratchCanvas || !scratchCanvas.width) return;
-    const data = scratchCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
-    let cleared = 0;
-    const step = 16;
-    for (let i = 3; i < data.length; i += 4 * step) {
-      if (data[i] < 64) cleared++;
-    }
-    const totalSamples = Math.ceil(data.length / (4 * step));
-    if (cleared / totalSamples > 0.42) {
-      scratchRevealed = true;
-      scratchCanvas.style.transition = 'opacity 0.5s ease';
-      scratchCanvas.style.opacity = '0';
-      scratchCanvas.style.pointerEvents = 'none';
-      if (scratchHint) scratchHint.textContent = 'May Allah bless this joyous day!';
-      typeOut(document.getElementById('scratchText'), 26);
+    const sampled = Math.ceil(total / 17);
+    if (clear / sampled > 0.65) {
+      scratchDone = true;
+      canvas.style.transition = 'opacity .6s ease';
+      canvas.style.opacity = '0';
+      setTimeout(() => { canvas.style.pointerEvents = 'none'; }, 650);
+      typeOut(document.getElementById('scratchText'), 32);
     }
   }
 
-  if (scratchCanvas) {
-    const startScratch = (e) => {
-      isScratching = true;
-      lastPt = getPointerPos(e);
-      scratchAt(lastPt);
-      e.preventDefault();
-    };
-    const moveScratch = (e) => {
-      if (!isScratching) return;
-      scratchAt(getPointerPos(e));
-      checkScratchCompletion();
-      e.preventDefault();
-    };
-    const endScratch = () => {
-      if (!isScratching) return;
-      isScratching = false;
-      lastPt = null;
-      checkScratchCompletion();
-    };
+  let scratching = false;
+  function start(e) { scratching = true; const p = getPos(e); erase(p.x, p.y); e.preventDefault(); }
+  function move(e) { if (!scratching) return; const p = getPos(e); erase(p.x, p.y); checkProgress(); e.preventDefault(); }
+  function end() { if (!scratching) return; scratching = false; checkProgress(); }
 
-    scratchCanvas.addEventListener('mousedown', startScratch);
-    scratchCanvas.addEventListener('mousemove', moveScratch);
-    window.addEventListener('mouseup', endScratch);
-    scratchCanvas.addEventListener('touchstart', startScratch, { passive: false });
-    scratchCanvas.addEventListener('touchmove', moveScratch, { passive: false });
-    scratchCanvas.addEventListener('touchend', endScratch);
+  if (canvas) {
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
   }
-
-  /* ------------------------------------------------------------------------
-     7. SAVE TO CALENDAR (.ics)
-     ------------------------------------------------------------------------ */
-  const calBtn = document.getElementById('addToCalendarBtn');
-  if (calBtn) {
-    calBtn.addEventListener('click', () => {
-      const icsLines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Shamna & Shibin Wedding//EN',
-        'BEGIN:VEVENT',
-        'UID:shamna-shibin-20270104@wedding',
-        'DTSTAMP:20261217T040000Z',
-        'DTSTART:20270104T053000Z',
-        'DTEND:20270104T093000Z',
-        'SUMMARY:Wedding of Shamna & Shibin',
-        'DESCRIPTION:With the blessings of Shahul Hameed & Saleena and Sulaiman & Sajidha. Maps: ' + MAPS_URL,
-        'LOCATION:Thalappara Shadi Auditorium',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-
-      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Shamna-Shibin-Wedding.ics';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
-  }
-
-  // Initialize background scroll video engine
-  initScrollVideoEngine();
 })();
